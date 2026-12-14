@@ -139,3 +139,76 @@ class TestCheckCalibrationForLight:
         assert result["is_complete"] is False
         assert "darks" in result["missing"]
         assert "flats" in result["missing"]
+
+
+class TestFilterlessCalibrationMatching:
+    """Filterless lights match only filterless flats.
+
+    Headers are normalized (None -> "") before matching, so filter "" is the
+    realistic filterless value; a raw None would act as a wildcard.
+    """
+
+    def _cache(self, tmp_path):
+        base = {
+            "camera": "ASI2600MM",
+            "settemp": "-10",
+            "gain": "100",
+            "offset": "50",
+            "readoutmode": "0",
+        }
+        return {
+            str(tmp_path / "flat_none.xisf"): {
+                **base,
+                "type": "MASTER FLAT",
+                "filter": "",
+                "filename": str(tmp_path / "flat_none.xisf"),
+            },
+            str(tmp_path / "flat_l.xisf"): {
+                **base,
+                "type": "MASTER FLAT",
+                "filter": "L",
+                "filename": str(tmp_path / "flat_l.xisf"),
+            },
+            str(tmp_path / "dark.xisf"): {
+                **base,
+                "type": "MASTER DARK",
+                "exposureseconds": "300",
+                "filename": str(tmp_path / "dark.xisf"),
+            },
+        }
+
+    def _light(self, filter_value):
+        return {
+            "type": "LIGHT",
+            "camera": "ASI2600MM",
+            "settemp": "-10",
+            "gain": "100",
+            "offset": "50",
+            "readoutmode": "0",
+            "exposureseconds": "300",
+            "filter": filter_value,
+        }
+
+    def _check(self, tmp_path, filter_value):
+        return matching.check_calibration_for_light(
+            self._light(filter_value),
+            [str(tmp_path)],
+            self._cache(tmp_path),
+            scale_darks=False,
+            debug=False,
+            quiet=True,
+        )
+
+    def test_empty_filter_matches_only_filterless_flat(self, tmp_path):
+        result = self._check(tmp_path, "")
+        assert result["matched_flats"] == [str(tmp_path / "flat_none.xisf")]
+        assert result["is_complete"] is True
+
+    def test_filterless_flat_does_not_satisfy_filtered_light(self, tmp_path):
+        result = self._check(tmp_path, "L")
+        assert result["matched_flats"] == [str(tmp_path / "flat_l.xisf")]
+
+    def test_filtered_light_without_matching_flat_is_incomplete(self, tmp_path):
+        result = self._check(tmp_path, "Ha")
+        assert result["has_flats"] is False
+        assert "flats" in result["missing"]
