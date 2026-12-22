@@ -452,7 +452,8 @@ def process_light_directories(
         scale_darks: Allow shorter darks with bias frames
 
     Returns:
-        Dict with counts: moved, skipped_*, errors
+        Dict with counts: moved, skipped_*, errors. A destination that is the
+        source or inside it counts as an error.
     """
     source_path = Path(ap_common.replace_env_vars(source_dir)).resolve()
     dest_path = Path(ap_common.replace_env_vars(dest_dir)).resolve()
@@ -460,8 +461,6 @@ def process_light_directories(
     results = {
         "dir_count": 0,
         "target_count": 0,
-        "date_count": 0,
-        "filter_count": 0,
         "moved": 0,
         "skipped_no_darks": 0,
         "skipped_no_flats": 0,
@@ -472,6 +471,16 @@ def process_light_directories(
 
     if not source_path.exists():
         logger.error(f"Source directory does not exist: {source_path}")
+        return results
+
+    # A move is copy then rmtree of the source group: a destination that is the
+    # source or inside it would be deleted along with the originals.
+    if dest_path == source_path or source_path in dest_path.parents:
+        logger.error(
+            f"Destination {dest_path} must not be the source directory "
+            f"or inside it: {source_path}"
+        )
+        results["errors"] += 1
         return results
 
     # Phase 0: Load all metadata upfront (single pass)
@@ -669,12 +678,7 @@ def print_summary(results: dict, scale_darks: bool = False) -> None:
     print(f"{'='*70}")
 
     dir_count = results["dir_count"]
-    print(
-        f"Directories: {dir_count} "
-        f"({plural(results['target_count'], 'target')}, "
-        f"{plural(results['date_count'], 'date')}, "
-        f"{plural(results['filter_count'], 'filter')})"
-    )
+    print(f"Directories: {dir_count} ({plural(results['target_count'], 'target')})")
 
     # Bias, Darks, Flats order (required by tests)
     if scale_darks:
