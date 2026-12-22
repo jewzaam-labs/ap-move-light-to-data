@@ -48,7 +48,7 @@ Tests for multiple components working together.
 
 **Purpose:** Verify command-line argument parsing and main() entry point integration.
 
-**Standard:** Follows [CLI Testing Standards](../../standards/standards/cli-testing.md)
+**Standard:** Follows [CLI Testing Standards](https://github.com/jewzaam/ap-base/blob/main/standards/standards/cli-testing.md)
 
 **Coverage:**
 - Argument name mapping (prevents args.attribute_name typos like args.scale_darks vs args.scale_dark)
@@ -114,7 +114,7 @@ All bug fixes to existing functionality **must** follow TDD:
 - Covering edge cases and error conditions
 - Ensuring assertions verify expected outcomes
 
-**Current Coverage:** See [Coverage Badge](https://github.com/jewzaam/ap-move-light-to-data/actions/workflows/coverage.yml)
+**Current Coverage:** See [Coverage Badge](https://github.com/jewzaam/ap-move-light-to-data/actions/workflows/test.yml)
 
 ## Running Tests
 
@@ -149,7 +149,7 @@ When modifying this project:
 2. **Fixing bugs**: Follow TDD protocol above (test first, then fix)
 3. **Refactoring**: Existing tests should pass without modification (behavior unchanged)
 4. **Removing features**: Remove associated tests
-5. **Adding CLI flags**: Add CLI tests following [CLI Testing Standards](../../standards/standards/cli-testing.md)
+5. **Adding CLI flags**: Add CLI tests following [CLI Testing Standards](https://github.com/jewzaam/ap-base/blob/main/standards/standards/cli-testing.md)
 
 ## Changelog
 
