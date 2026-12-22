@@ -631,19 +631,24 @@ def process_light_directories(
         movable_groups_ordered = sort_groups_leaf_first(movable_groups)
         all_files = collect_all_files_in_groups(movable_groups_ordered, dest_path)
         results["moved"] = len(movable_groups)
-        logger.info(
+        # print, not logger: dry-run output is never hidden by --quiet
+        print(
             f"DRY RUN: Would move {len(all_files):,} files "
             f"across {len(movable_groups):,} directories"
         )
 
     # Step 6: REPORT incomplete directories
-    if incomplete_dirs and not quiet:
-        print("\nThe following directories are missing calibration:")
+    if incomplete_dirs:
+        if not quiet:
+            print("\nThe following directories are missing calibration:")
         for light_dir, missing in incomplete_dirs:
             try:
                 rel = Path(light_dir).relative_to(source_path)
                 missing_str = ", ".join(missing)
-                print(f"  - {rel} (missing: {missing_str})")
+                # logged even when quiet so unattended runs keep a record
+                logger.info(f"Skipped {rel} (missing: {missing_str})")
+                if not quiet:
+                    print(f"  - {rel} (missing: {missing_str})")
             except ValueError:
                 pass
 
