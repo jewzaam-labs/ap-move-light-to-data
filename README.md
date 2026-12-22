@@ -29,6 +29,8 @@ Automates the workflow step between blinking/reviewing light frames and processi
 ### Development
 
 ```bash
+git clone https://github.com/jewzaam/ap-move-light-to-data.git
+cd ap-move-light-to-data
 make install-dev
 ```
 
@@ -51,7 +53,7 @@ python -m ap_move_light_to_data <source_dir> <dest_dir> [options]
 | `--debug`, `-d` | Enable debug output |
 | `--dryrun`, `-n` | Show what would be done without moving files |
 | `--quiet`, `-q` | Suppress progress output |
-| `--scale-dark` | Scale dark frames using bias compensation (allows shorter exposures). Default: exact exposure match only |
+| `--scale-dark`, `--no-scale-dark` | Scale dark frames using bias compensation (allows shorter exposures). Default: exact exposure match only |
 | `--path-pattern REGEX` | Filter directories by regex pattern |
 
 ### Examples
@@ -87,3 +89,7 @@ The tool recursively evaluates directory trees and moves them atomically when:
 - Incomplete directories are skipped and reported with missing calibration details
 
 **Example:** If `M31/DATE_2026-02-07` is complete but `M31/DATE_2026-02-08` is missing darks, only the complete date moves. The incomplete date remains as a clear indicator that more calibration is needed.
+
+## Testing
+
+See [TEST_PLAN.md](TEST_PLAN.md) for the test strategy and what each test group covers. Run the full gate with `make check`.
